@@ -2,7 +2,7 @@ name: Build printable STL
 on:
   push:
     paths:
-      - "presence_sensor_case.scad"
+      - "presence_sensor_case_source.stl"
       - ".github/workflows/build-stl.yml"
   workflow_dispatch:
 
@@ -14,20 +14,40 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install OpenSCAD
+      - name: Install OpenSCAD and fonts
         run: |
           sudo apt-get update
-          sudo apt-get install -y openscad
-      - name: Export one plate STL
+          sudo apt-get install -y openscad fonts-noto-core
+      - name: Add engraved zone labels to the existing STL
         run: |
-          openscad -o presence_sensor_case.stl -D 'part="all"' presence_sensor_case.scad
+          cat > label_zones.scad <<'SCAD'
+          union() {
+            import("presence_sensor_case_source.stl");
+            // Front wall: LEDs are at z=6, 16, 26 mm.
+            // Viewed from the front: red is top, yellow middle, green bottom.
+            for (zone = [
+              ["БЛИЖНЯЯ ЗОНА", 26],
+              ["СРЕДНЯЯ ЗОНА", 16],
+              ["ДАЛЬНЯЯ ЗОНА", 6]
+            ]) {
+              translate([36, 0, zone[1]])
+                rotate([90, 0, 0])
+                  linear_extrude(height=0.65)
+                    text(zone[0], size=2.0,
+                         font="Noto Sans:style=Bold",
+                         halign="left", valign="center");
+            }
+          }
+          SCAD
+          openscad -o presence_sensor_case.stl label_zones.scad
           test -s presence_sensor_case.stl
-      - name: Commit STL to repository
+          ls -lh presence_sensor_case_source.stl presence_sensor_case.stl
+      - name: Commit labeled STL
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add presence_sensor_case.stl
           if ! git diff --cached --quiet; then
-            git commit -m "Build printable sensor case STL"
+            git commit -m "Engrave presence detection zones on STL"
             git push
           fi
