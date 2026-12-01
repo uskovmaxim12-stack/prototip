@@ -33,6 +33,19 @@ module base(){
       rotate([-90,0,0]) translate([0,0,-0.01])
         cylinder(d=6.4,h=0.85);
     }
+    // Engraved zone names beside the LEDs: red/top, yellow/middle, green/bottom.
+    translate([34,0.45,26]) rotate([90,0,0])
+      linear_extrude(height=0.55)
+        text("БЛИЖНЯЯ ЗОНА",size=2.2,halign="center",valign="center",
+             font="DejaVu Sans:style=Bold",spacing=1.0);
+    translate([34,0.45,16]) rotate([90,0,0])
+      linear_extrude(height=0.55)
+        text("СРЕДНЯЯ ЗОНА",size=2.2,halign="center",valign="center",
+             font="DejaVu Sans:style=Bold",spacing=1.0);
+    translate([34,0.45,6]) rotate([90,0,0])
+      linear_extrude(height=0.55)
+        text("ДАЛЬНЯЯ ЗОНА",size=2.2,halign="center",valign="center",
+             font="DejaVu Sans:style=Bold",spacing=1.0);
   }
   // Retaining rings overlap the inner wall by 0.4 mm so they are integral.
   for(i=[-1:1])
